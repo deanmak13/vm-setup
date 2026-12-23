@@ -56,6 +56,13 @@ err() { echo "[ci-builder-bootstrap] ERROR: $*" >&2; exit 1; }
 # for that repo. Terraformer and mem0 artifact builds also select ci-builder.
 # pneuma-branding/-docs run on ubuntu-latest only, so they have no row.
 #
+# portal-3 is back since 2026-12-24 (Dean): a portal pull request needs about 69
+# runner minutes, and seven runs waited for two runners while the engine's three
+# stood idle. The host is full in the evening (load 24 on 8 cores), so this
+# gives the portal a larger share, it does not add capacity. If jobs run into
+# their time limits again (the "Overflow guard" did in September), stop it:
+#   systemctl disable --now actions.runner.deanmak13-pneuma-portal.pneuma-portal-contabo-3
+#
 # GitHub adds self-hosted/Linux/X64 itself. The labels column is the lane the
 # workflows' runs-on: selects: `ci-builder` for gate jobs, `ci-builder-build`
 # for image builds (engine and portal keep the lanes apart so a build never
@@ -70,6 +77,7 @@ pneuma-engine pneuma-engine-contabo-build-1 ci-builder-build y
 pneuma-engine pneuma-engine-contabo-build-2 ci-builder-build y
 pneuma-portal pneuma-portal-contabo ci-builder y
 pneuma-portal pneuma-portal-contabo-2 ci-builder y
+pneuma-portal pneuma-portal-contabo-3 ci-builder y
 pneuma-portal pneuma-portal-contabo-build-1 ci-builder-build y
 pneuma-proto pneuma-proto-contabo ci-builder y
 pneuma-helm-charts pneuma-helm-charts-contabo ci-builder y
