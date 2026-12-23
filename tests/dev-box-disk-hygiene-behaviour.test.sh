@@ -101,6 +101,15 @@ expect "in-use anonymous volume kept" "^docker volume rm .*$(hex 12)" 0
 expect "volume removal is journaled" 'logger -t dev-box-disk-hygiene -- removed volume' 1
 expect "volume rm never forces" '^docker volume rm -f' 0
 
+# a size that is no whole number in binary (65.82 * 1e6) must stay a number bash can add up
+reset_fakes
+add_volume "$(hex 13)" 0 "$(rfc_stamp 3 days)" 65.82MB
+add_volume "$(hex 14)" 0 "$(rfc_stamp 3 days)" 1.115GB
+call --dry-run
+expect_out "fractional sizes are added up" '^volumes: would remove=2 \(1.2GB\)' 1
+call --run
+expect "a volume with a fractional size is removed" "^docker volume rm .*$(hex 13)" 1
+
 # --- pytest temp dirs ------------------------------------------------------
 reset_fakes
 add_pytest_dir pytest-0 5hours         # old, unreferenced: selected
