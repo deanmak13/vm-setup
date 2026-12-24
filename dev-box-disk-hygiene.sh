@@ -378,10 +378,12 @@ select_volumes() {
     done < <(dk volume ls -q 2>/dev/null)
     (( ${#anon[@]} )) || return 0
     while read -r name bytes; do
-        size[$name]=$bytes
+        # a size bash cannot add up counts as 0; it never stops the pass
+        if [[ "$bytes" =~ ^[0-9]+$ ]]; then size[$name]=$bytes; fi
     done < <(dk system df -v 2>/dev/null | awk '
         function bytes(s,   n, u) { n = s + 0; u = s; sub(/^[0-9.]+/, "", u)
-            return n * (u == "kB" ? 1e3 : u == "MB" ? 1e6 : u == "GB" ? 1e9 : u == "TB" ? 1e12 : 1) }
+            # whole bytes: awk prints any other number as 6.582e+07, which bash cannot add up
+            return int(n * (u == "kB" ? 1e3 : u == "MB" ? 1e6 : u == "GB" ? 1e9 : u == "TB" ? 1e12 : 1)) }
         /^VOLUME NAME/ { f = 1; next } /^$/ { f = 0 }
         f && NF == 3 { print $1, bytes($3) }')
     while IFS='|' read -r name created; do
